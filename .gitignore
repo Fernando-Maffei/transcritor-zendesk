@@ -6,6 +6,9 @@
 conector-anydesk/*.exe
 conector-anydesk/*.pdb
 
+# Pacotes gerados por distribuicao\empacotar.ps1
+dist/
+
 # Logs e temporários
 *.log
 log.txt

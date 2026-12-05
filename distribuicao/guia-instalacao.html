@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalar o Assistente de Suporte</title>
+<style>
+  :root {
+    --fundo: #f7f8f9; --cartao: #ffffff; --texto: #2f3941; --suave: #5c6670; --borda: #d8dcde;
+    --azul: #1f73b7; --azul-fundo: #edf5fb; --verde: #037f52; --verde-fundo: #edf8f4;
+    --amarelo: #8a5a00; --amarelo-fundo: #fff8e6; --codigo: #eef0f2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fundo: #161c20; --cartao: #1f272c; --texto: #e9ebed; --suave: #a3abb2; --borda: #3a454d;
+      --azul: #6aa7d8; --azul-fundo: #1b2e3d; --verde: #5eae91; --verde-fundo: #18302a;
+      --amarelo: #f5ca78; --amarelo-fundo: #33291a; --codigo: #2a343a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--fundo); color: var(--texto);
+    font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 26px; line-height: 1.25; margin: 0 0 4px; }
+  .sub { color: var(--suave); margin: 0 0 24px; }
+  h2 { font-size: 19px; margin: 36px 0 10px; display: flex; gap: 10px; align-items: baseline; }
+  h2 .n {
+    flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--azul); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700;
+  }
+  h3 { font-size: 15px; margin: 18px 0 6px; }
+  .cartao { background: var(--cartao); border: 1px solid var(--borda); border-radius: 8px; padding: 14px 18px; margin: 12px 0; }
+  ol, ul { padding-left: 22px; margin: 8px 0; }
+  li { margin: 4px 0; }
+  code, kbd {
+    font-family: Consolas, "Cascadia Mono", monospace; font-size: 13.5px; background: var(--codigo);
+    padding: 1px 6px; border-radius: 4px; word-break: break-all;
+  }
+  kbd { border: 1px solid var(--borda); }
+  .nota { border-left: 4px solid var(--azul); background: var(--azul-fundo); padding: 10px 14px; border-radius: 4px; margin: 12px 0; }
+  .ok { border-left-color: var(--verde); background: var(--verde-fundo); }
+  .atencao { border-left-color: var(--amarelo); background: var(--amarelo-fundo); }
+  .abas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .abas button {
+    font: inherit; font-weight: 600; padding: 6px 14px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--borda); background: var(--cartao); color: var(--texto);
+  }
+  .abas button[aria-selected="true"] { background: var(--azul); border-color: var(--azul); color: #fff; }
+  .painel[hidden] { display: none; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--borda); vertical-align: top; }
+  th { color: var(--suave); font-weight: 600; }
+  .rodape { margin-top: 48px; color: var(--suave); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Instalar o Assistente de Suporte</h1>
+  <p class="sub">Versão {{VERSAO}} · funciona no Opera, Chrome e Edge · leva uns 5 minutos</p>
+
+  <div class="cartao">
+    <strong>O que vem neste pacote</strong>
+    <ul>
+      <li><code>extensao</code> — a extensão do navegador (transcreve áudios, acha IDs do AnyDesk, notas internas).</li>
+      <li><code>ConectorAnyDesk.exe</code> — faz o botão <b>Conectar</b> abrir o AnyDesk direto no ID.</li>
+      <li><code>COMO-INSTALAR.html</code> — este guia.</li>
+    </ul>
+  </div>
+
+  <h2><span class="n">1</span> Coloque a pasta num lugar fixo</h2>
+  <ol>
+    <li>Extraia o zip (botão direito → <b>Extrair tudo…</b>).</li>
+    <li>Mova a pasta extraída para <code>C:\AssistenteSuporte</code>. Ao final você deve ter <code>C:\AssistenteSuporte\extensao</code>.</li>
+  </ol>
+  <div class="nota atencao">
+    <b>Não deixe a pasta em Downloads, na Área de Trabalho ou no OneDrive</b>, e não apague depois:
+    o navegador carrega a extensão direto dessa pasta. Se ela sumir, a extensão para de funcionar.
+  </div>
+
+  <h2><span class="n">2</span> Instale a extensão no navegador</h2>
+  <p>Escolha o seu navegador:</p>
+  <div class="abas" role="tablist">
+    <button role="tab" aria-selected="true" data-painel="opera">Opera</button>
+    <button role="tab" aria-selected="false" data-painel="chrome">Chrome</button>
+    <button role="tab" aria-selected="false" data-painel="edge">Edge</button>
+  </div>
+
+  <div class="cartao painel" id="opera">
+    <ol>
+      <li>Na barra de endereço, digite <code>opera:extensions</code> e aperte <kbd>Enter</kbd>.</li>
+      <li>Ligue o <b>Modo do desenvolvedor</b> (<i>Developer mode</i>), no canto superior direito.</li>
+      <li>Clique em <b>Carregar sem compactação</b> (<i>Load unpacked</i>).</li>
+      <li>Escolha a pasta <code>C:\AssistenteSuporte\extensao</code> e confirme.</li>
+      <li>A extensão <b>Assistente de Suporte</b> aparece na lista. Para deixar o ícone à mão, clique no cubo de extensões
+        na barra do Opera e fixe o Assistente de Suporte.</li>
+    </ol>
+  </div>
+  <div class="cartao painel" id="chrome" hidden>
+    <ol>
+      <li>Na barra de endereço, digite <code>chrome://extensions</code> e aperte <kbd>Enter</kbd>.</li>
+      <li>Ligue o <b>Modo do desenvolvedor</b>, no canto superior direito.</li>
+      <li>Clique em <b>Carregar sem compactação</b>.</li>
+      <li>Escolha a pasta <code>C:\AssistenteSuporte\extensao</code> e confirme.</li>
+      <li>Clique na peça de quebra-cabeça da barra e no alfinete ao lado de <b>Assistente de Suporte</b> para fixar o ícone.</li>
+    </ol>
+  </div>
+  <div class="cartao painel" id="edge" hidden>
+    <ol>
+      <li>Na barra de endereço, digite <code>edge://extensions</code> e aperte <kbd>Enter</kbd>.</li>
+      <li>Ligue o <b>Modo de desenvolvedor</b>, na lateral esquerda.</li>
+      <li>Clique em <b>Carregar descompactada</b>.</li>
+      <li>Escolha a pasta <code>C:\AssistenteSuporte\extensao</code> e confirme.</li>
+      <li>Clique no ícone de extensões da barra e no olho ao lado de <b>Assistente de Suporte</b> para mostrá-lo na barra.</li>
+    </ol>
+  </div>
+  <p class="nota">Os nomes dos botões podem variar um pouco com a versão e o idioma do navegador.
+    Se o navegador avisar que há extensões em modo de desenvolvedor, é esperado: pode manter a extensão.</p>
+
+  <h2><span class="n">3</span> Instale o conector do AnyDesk</h2>
+  <ol>
+    <li>Feche o navegador.</li>
+    <li>Dê dois cliques em <code>C:\AssistenteSuporte\ConectorAnyDesk.exe</code>.</li>
+    <li>Deve aparecer <b>“Conector instalado!”</b> com o caminho do seu AnyDesk.</li>
+    <li>Abra o navegador de novo.</li>
+  </ol>
+  <div class="nota atencao">
+    <b>Se o Windows mostrar “O Windows protegeu o computador”</b>: isso acontece com programas internos que não
+    têm assinatura digital. Confira que o arquivo veio do link oficial que você recebeu, clique em
+    <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>.
+  </div>
+  <p>O conector se instala sozinho em <code>%LOCALAPPDATA%\TranscritorZendesk\conector</code> e não precisa de administrador.
+    Ele só abre o AnyDesk na tela de conexão do ID — <b>não aceita sessões nem digita senhas</b>.</p>
+
+  <h2><span class="n">4</span> Confira se está tudo certo</h2>
+  <ol>
+    <li>Clique no ícone do <b>Assistente de Suporte</b> na barra do navegador.</li>
+    <li>Em <b>Conector do AnyDesk</b>, deve aparecer a bolinha verde e <b>“Instalado e funcionando”</b>.</li>
+    <li>Abra um ticket no Zendesk com um áudio: deve aparecer o botão <b>Transcrever</b> embaixo do player.</li>
+  </ol>
+  <div class="nota ok">
+    Pronto! Na primeira transcrição o navegador baixa o motor de reconhecimento de voz (uma vez só), então ela
+    demora um pouco mais. As próximas são rápidas.
+  </div>
+  <div class="cartao">
+    <strong>Se o painel mostrar “Não instalado”</strong>
+    <ul>
+      <li>Confira se você fechou e abriu o navegador depois do passo 3.</li>
+      <li>Repita o passo 3.</li>
+      <li>Ainda assim aparece? Avise o responsável pela ferramenta e diga qual navegador você usa.
+        Enquanto isso, o <b>Conectar</b> continua funcionando pelo link do AnyDesk: na primeira vez o navegador
+        pergunta se pode abrir o AnyDesk — marque <b>Sempre permitir</b>. O ID também é copiado, caso precise colar.</li>
+    </ul>
+  </div>
+
+  <h2><span class="n">5</span> Se a empresa usa um AnyDesk personalizado</h2>
+  <p>Se o seu AnyDesk fica numa pasta como <code>C:\Program Files (x86)\AnyDesk-<i>algumacoisa</i></code>,
+    ele é um cliente personalizado. Abra o painel da extensão e, em <b>Cliente AnyDesk</b>, escolha
+    <b>Personalizado</b> e digite o que vem depois de <code>AnyDesk-</code> no nome da pasta (o “prefixo”).</p>
+
+  <h2><span class="n">6</span> Como atualizar para uma versão nova</h2>
+  <ol>
+    <li>Baixe o pacote novo pelo mesmo link e extraia.</li>
+    <li>Substitua o conteúdo de <code>C:\AssistenteSuporte</code> pelos arquivos novos (mesma estrutura de pastas).</li>
+    <li>Na página de extensões do navegador (passo 2), clique em <b>Recarregar</b> (↻) no Assistente de Suporte.</li>
+    <li>Se o painel avisar que o conector é uma <b>versão antiga</b>, feche o navegador e dê dois cliques no
+      <code>ConectorAnyDesk.exe</code> novo.</li>
+  </ol>
+
+  <h2><span class="n">7</span> Problemas comuns</h2>
+  <table>
+    <tr><th>O que acontece</th><th>O que fazer</th></tr>
+    <tr><td>A extensão sumiu ou aparece com erro</td>
+      <td>A pasta <code>C:\AssistenteSuporte\extensao</code> foi movida ou apagada. Coloque-a de volta e clique em Recarregar.</td></tr>
+    <tr><td>O botão Transcrever não aparece</td>
+      <td>Recarregue a página do Zendesk (<kbd>F5</kbd>). Confira se a extensão está ativada na página de extensões.</td></tr>
+    <tr><td>“Conector… está em uso” ao instalar</td>
+      <td>Feche todas as janelas do navegador e dê dois cliques de novo.</td></tr>
+    <tr><td>O AnyDesk abre, mas não no ID</td>
+      <td>Aguarde alguns segundos e clique de novo. Se repetir, envie ao responsável o arquivo
+        <code>%LOCALAPPDATA%\TranscritorZendesk\log.txt</code>.</td></tr>
+    <tr><td>“AnyDesk não encontrado”</td>
+      <td>Abra <code>%LOCALAPPDATA%\TranscritorZendesk\config.txt</code> no Bloco de Notas e preencha a linha
+        <code>caminho_anydesk=</code> com o caminho do seu <code>AnyDesk.exe</code>.</td></tr>
+  </table>
+  <p>Dica: para abrir uma pasta como <code>%LOCALAPPDATA%\TranscritorZendesk</code>, aperte <kbd>Win</kbd> + <kbd>R</kbd>,
+    cole o caminho e aperte <kbd>Enter</kbd>.</p>
+
+  <h2><span class="n">8</span> Como desinstalar</h2>
+  <ol>
+    <li>Na página de extensões, clique em <b>Remover</b> no Assistente de Suporte.</li>
+    <li>Dê dois cliques em <code>%LOCALAPPDATA%\TranscritorZendesk\conector\ConectorAnyDesk.exe</code> e responda <b>Sim</b> para desinstalar.</li>
+    <li>Apague as pastas <code>C:\AssistenteSuporte</code> e <code>%LOCALAPPDATA%\TranscritorZendesk</code>.</li>
+  </ol>
+
+  <p class="rodape">Assistente de Suporte {{VERSAO}} · uso interno da equipe de atendimento.</p>
+</main>
+<script>
+  // Abas do passo 2: abre já no navegador que a pessoa está usando, se der para saber
+  const botoes = [...document.querySelectorAll('.abas button')];
+  function mostrar(id) {
+    for (const b of botoes) {
+      const ativo = b.dataset.painel === id;
+      b.setAttribute('aria-selected', String(ativo));
+      document.getElementById(b.dataset.painel).hidden = !ativo;
+    }
+  }
+  botoes.forEach(b => b.addEventListener('click', () => mostrar(b.dataset.painel)));
+  const ua = navigator.userAgent;
+  mostrar(/OPR\//.test(ua) ? 'opera' : /Edg\//.test(ua) ? 'edge' : /Chrome\//.test(ua) ? 'chrome' : 'opera');
+</script>
+</body>
+</html>

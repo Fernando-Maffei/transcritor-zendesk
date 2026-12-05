@@ -75,7 +75,7 @@ async function conectar(id, botao) {
 (async () => {
   const bolinha = $("bolinha"), titulo = $("status-titulo"), detalhe = $("status-detalhe");
   const r = await chrome.runtime.sendMessage({ tipo: "anydesk-ping" }).catch(e => ({ erro: String(e) }));
-  const COMO_INSTALAR = "Dê dois cliques em conector-anydesk\\ConectorAnyDesk.exe (ele se instala sozinho) e reabra o Chrome.";
+  const COMO_INSTALAR = "Feche o navegador, dê dois cliques em ConectorAnyDesk.exe (ele se instala sozinho) e abra o navegador de novo.";
   // Versão 1.0 (ou rodando fora da pasta de instalação): funciona, mas sem as melhorias da 1.1
   const antigo = r && !r.erro && (!r.versao || r.versao === "1.0" || r.instalado === false);
   if (r?.ok && !antigo) {

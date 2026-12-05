@@ -39,14 +39,14 @@ using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("Conector AnyDesk - Transcritor Zendesk")]
 [assembly: System.Reflection.AssemblyProduct("Transcritor Zendesk")]
-[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.2.0.0")]
 
 static class Conector
 {
     const string NOME_HOST = "com.transcritor.anydesk";
     const string ID_EXTENSAO = "hdlcljcngndpifmkcleaboanobalgbop";
     const string TITULO = "Conector AnyDesk - Transcritor Zendesk";
-    const string VERSAO = "1.1";
+    const string VERSAO = "1.2";
     const string ORIGEM = "chrome-extension://" + ID_EXTENSAO + "/";
 
     const int REPETIDO_MS = 10000;     // mesmo ID dentro deste intervalo = clique repetido
@@ -99,9 +99,13 @@ static class Conector
 
     // ===================== Instalação (dois cliques no .exe) =====================
 
+    // Chrome e Edge: chaves documentadas por eles. Chromium e Opera: o Opera não documenta onde
+    // procura; registrar nas duas não atrapalha os outros navegadores (cada um lê a sua).
     static readonly string[] CHAVES = {
         @"Software\Google\Chrome\NativeMessagingHosts\" + NOME_HOST,
-        @"Software\Microsoft\Edge\NativeMessagingHosts\" + NOME_HOST
+        @"Software\Microsoft\Edge\NativeMessagingHosts\" + NOME_HOST,
+        @"Software\Chromium\NativeMessagingHosts\" + NOME_HOST,
+        @"Software\Opera Software\NativeMessagingHosts\" + NOME_HOST
     };
 
     static string Manifesto { get { return Path.Combine(PASTA_INSTALACAO, NOME_HOST + ".json"); } }
@@ -139,7 +143,7 @@ static class Conector
             catch (IOException)
             {
                 MessageBox.Show("Não consegui atualizar o conector porque ele está em uso.\n\n" +
-                    "Feche o Chrome e o Edge e dê dois cliques de novo.", TITULO, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    "Feche o navegador (Opera, Chrome ou Edge) e dê dois cliques de novo.", TITULO, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return 1;
             }
             // Caminho do AnyDesk escrito à mão na versão antiga (ao lado do .exe): leva junto para a configuração
@@ -167,7 +171,7 @@ static class Conector
             "Conector instalado!\n\n" +
             (exe != null ? "AnyDesk encontrado:\n" + exe + "\n\n"
                          : "Atenção: o AnyDesk não foi encontrado. Informe o caminho em:\n" + CONFIG + "\n\n") +
-            "Feche e abra o Chrome (e o Edge) de novo.\n\n" +
+            "Feche e abra o navegador (Opera, Chrome ou Edge) de novo.\n\n" +
             "Ele fica em " + PASTA_INSTALACAO + " — pode apagar o arquivo que você clicou.",
             TITULO, MessageBoxButtons.OK, exe != null ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
         return 0;
