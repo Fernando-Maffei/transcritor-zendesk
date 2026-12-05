@@ -1,0 +1,25 @@
+BANCADA DE TRANSCRICAO - KIT PARA OUTRA MAQUINA
+================================================
+
+Mede quanto tempo e memoria os motores de transcricao usam NESTA maquina,
+com os mesmos audios da bancada principal. Nao instala nada e nao usa internet.
+
+PASSO A PASSO
+1. Copie esta pasta inteira para C:\bancada
+   (precisa ser um caminho SEM acento: nada de "Area de Trabalho" com acento).
+2. Feche programas pesados (o navegador pode ficar aberto, mas sem videos).
+   Deixe o notebook na tomada.
+3. De dois cliques em rodar.bat.
+   Uma janela preta mostra o progresso e uma estimativa do tempo que falta
+   (em notebook comum, algo entre 20 e 60 minutos).
+4. No fim aparece "Pronto". Mande de volta o arquivo C:\bancada\resultados.zip.
+
+O QUE E MEDIDO
+- Modelo large-v3-turbo (o recomendado) e modelo small (o mesmo da extensao atual),
+  2 vezes cada audio, so na CPU.
+- Dados da maquina: processador, numero de nucleos, memoria, placa de video e
+  versao do Windows. Nome do usuario e do computador NAO sao gravados.
+
+ATENCAO
+- A pasta audios\ tem audios de clientes. Use so nesta maquina da empresa e
+  apague a pasta C:\bancada depois de mandar o resultados.zip.
