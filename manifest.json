@@ -1,0 +1,55 @@
+{
+  "manifest_version": 3,
+  "name": "Assistente de Suporte",
+  "version": "0.23.2",
+  "description": "Ajuda no atendimento pelo Zendesk: transcreve áudios, acha IDs do AnyDesk no texto e nas imagens, guarda as conexões de cada ticket e salva notas internas.",
+  "icons": {
+    "16": "icones/icone-16.png",
+    "32": "icones/icone-32.png",
+    "48": "icones/icone-48.png",
+    "128": "icones/icone-128.png"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzmvIDcAwn00Y3vonEMo3o6Lmowac6xiooQub869TIeS6L7Z0jMZ3OmnApjjqNH17ImtEgMZrzoo3VJm4PE2GfiTFLrVcS4iYiQ44bl7qc0HmuEOIE4VoNf8D9GD1SZngoNyiGp3Qy0jyCVUCW71W3AW3ekgBgVRHpuJ/7UE+ojn4Ls6tjt4Oh+LoMCO1wGsZiKF+Sc5wuzBKQF177ODNa2FtFzQJhRRdgtwpp6Ynn2DT+vRex7eXr/3nrj75MKri39oHKFtdeDSevB+GqoF4MOzspGVQz/C0fwMdMBgjZr72fyRk7/9jEFOTqXRwt8QPmSmzp6xIStMQihJEmiirFQIDAQAB",
+  "permissions": [
+    "offscreen",
+    "nativeMessaging",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://*.zendesk.com/*",
+    "https://*.zdusercontent.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.zendesk.com/agent/*"
+      ],
+      "js": [
+        "content.js",
+        "anydesk.js",
+        "historico-comum.js",
+        "historico.js"
+      ]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "cross_origin_embedder_policy": {
+    "value": "require-corp"
+  },
+  "cross_origin_opener_policy": {
+    "value": "same-origin"
+  },
+  "action": {
+    "default_title": "Assistente de Suporte",
+    "default_icon": {
+      "16": "icones/icone-16.png",
+      "32": "icones/icone-32.png"
+    },
+    "default_popup": "popup.html"
+  }
+}

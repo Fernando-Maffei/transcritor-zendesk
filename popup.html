@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Assistente de Suporte</title>
+  <style>
+    :root {
+      --azul: #1f73b7; --azul-hover: #144a75; --texto: #2f3941; --suave: #68737d;
+      --borda: #d8dcde; --fundo: #fff;
+      --verde: #038153; --vermelho: #cc3340; --amarelo: #ad5918;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --azul: #5293c7; --azul-hover: #9ec5e4; --texto: #e9ebed; --suave: #a3abb2;
+        --borda: #49545c; --fundo: #1f2a30;
+        --verde: #5eae91; --vermelho: #eb6d75; --amarelo: #f5ca78;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      width: 340px; margin: 0; background: var(--fundo); color: var(--texto);
+      font: 13px/18px system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    [hidden] { display: none !important; }
+    header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--borda); }
+    header img { width: 28px; height: 28px; }
+    header h1 { margin: 0; font-size: 14px; line-height: 18px; }
+    header small { color: var(--suave); font-size: 11px; }
+    section { padding: 12px 14px; border-bottom: 1px solid var(--borda); }
+    section:last-child { border-bottom: 0; }
+    h2 {
+      margin: 0 0 8px; font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: .04em; color: var(--suave); display: flex; justify-content: space-between; align-items: center;
+    }
+    .linha { display: flex; gap: 6px; align-items: center; }
+    input[type=text] {
+      flex: 1; min-width: 0; height: 32px; padding: 0 10px; border: 1px solid var(--borda); border-radius: 4px;
+      background: transparent; color: var(--texto); font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1;
+      font-variant-numeric: tabular-nums; letter-spacing: .02em;
+    }
+    input[type=text]:focus { outline: none; border-color: var(--azul); box-shadow: 0 0 0 2px rgba(31,115,183,.25); }
+    input[type=text].invalido { border-color: var(--vermelho); }
+    button {
+      height: 32px; padding: 0 12px; border: 1px solid var(--azul); border-radius: 4px; background: var(--azul);
+      color: #fff; font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1; cursor: pointer; white-space: nowrap;
+    }
+    button:hover:not(:disabled) { background: var(--azul-hover); border-color: var(--azul-hover); }
+    button:disabled { opacity: .6; cursor: progress; }
+    button.link {
+      height: auto; padding: 0; border: 0; background: transparent; color: var(--suave);
+      font-weight: 400; font-size: 11px; text-transform: none; letter-spacing: 0;
+    }
+    button.link:hover:not(:disabled) { background: transparent; color: var(--texto); text-decoration: underline; }
+    .aviso { margin-top: 6px; font-size: 12px; color: var(--suave); min-height: 16px; }
+    .aviso.erro { color: var(--vermelho); }
+    .aviso.ok { color: var(--verde); }
+    .detalhe { color: var(--suave); font-size: 12px; word-break: break-all; }
+    .status { display: flex; gap: 8px; align-items: flex-start; }
+    .bolinha { flex: none; width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: var(--suave); }
+    .bolinha.ok { background: var(--verde); }
+    .bolinha.erro { background: var(--vermelho); }
+    .bolinha.alerta { background: var(--amarelo); }
+    .status-texto { flex: 1; min-width: 0; }
+    label.opcao { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0; cursor: pointer; }
+    label.opcao input { margin: 2px 0 0; accent-color: var(--azul); }
+    .cache { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
+    label.opcao small { display: block; color: var(--suave); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="icones/icone-48.png" alt="">
+    <div>
+      <h1>Assistente de Suporte</h1>
+      <small id="versao"></small>
+    </div>
+  </header>
+
+  <section>
+    <h2>Conectar no AnyDesk</h2>
+    <form id="form-conectar" class="linha" autocomplete="off">
+      <input id="campo-id" type="text" inputmode="numeric" placeholder="123 456 789" aria-label="ID do AnyDesk">
+      <button id="botao-conectar" type="submit">Conectar</button>
+    </form>
+    <div id="aviso-conectar" class="aviso" role="status"></div>
+    <div id="destino" class="detalhe"></div>
+  </section>
+
+  <section>
+    <h2>Conector do AnyDesk</h2>
+    <div class="status">
+      <span id="bolinha" class="bolinha"></span>
+      <div class="status-texto">
+        <div id="status-titulo">Verificando…</div>
+        <div id="status-detalhe" class="detalhe"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Opções</h2>
+    <label class="opcao">
+      <input type="checkbox" id="opcao-ocr">
+      <span>Procurar IDs nas imagens sozinho
+        <small>Desligado, a leitura só acontece quando você clica em "Ler ID" na imagem (deixa o PC mais leve).</small></span>
+    </label>
+    <label class="opcao">
+      <input type="checkbox" id="opcao-historico">
+      <span>Mostrar o botão "AnyDesk" nas páginas de ticket
+        <small>Fica na barra da resposta e lista os IDs já conectados no ticket aberto.</small></span>
+    </label>
+    <div class="cache">
+      <span id="cache-texto" class="detalhe">Imagens já lidas: …</span>
+      <button id="cache-limpar" class="link" type="button" hidden>Limpar</button>
+    </div>
+  </section>
+
+  <script src="popup.js"></script>
+</body>
+</html>

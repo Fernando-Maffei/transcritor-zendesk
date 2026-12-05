@@ -1,0 +1,91 @@
+{
+  "_leia": "Cada motor é um comando. Campos disponíveis: {wav} (16 kHz mono), {original}, {saida} (sem extensão: o motor grava {saida}.txt), {python}, {raiz} e os de 'caminhos'. 'ativo': true entra quando medir.py roda sem --motores. Modelos ggml existentes no repositório oficial (ggerganov/whisper.cpp): large-v3 só em q5_0 ou completo; turbo em q5_0, q8_0 ou completo; small em q5_1, q8_0 ou completo.",
+  "parametros": {
+    "threads": 8
+  },
+  "caminhos": {
+    "whispercpp": "ferramentas/whisper.cpp/whisper-cli.exe",
+    "whispercpp_cuda": "ferramentas/whisper.cpp-cuda/whisper-cli.exe",
+    "modelos": "modelos",
+    "venv_python": ".venv/Scripts/python.exe",
+    "referencias": "corpus/referencias",
+    "glossario": "corpus/glossario-prompt.txt"
+  },
+  "motores": [
+    {
+      "nome": "simulado",
+      "descricao": "Motor falso para testar a bancada (erros conhecidos).",
+      "ativo": false,
+      "comando": ["{python}", "scripts/motores/simulado_motor.py", "--wav", "{wav}", "--saida", "{saida}", "--referencias", "{referencias}"]
+    },
+
+    {
+      "nome": "whispercpp-small-q8_0-cpu",
+      "descricao": "Mesmo modelo da extensão (small), fora do navegador e com beam 5: separa 'modelo fraco' de 'configuração do navegador'.",
+      "ativo": true,
+      "comando": ["{whispercpp}", "-t", "{threads}", "-m", "{modelos}/ggml-small-q8_0.bin", "-f", "{wav}", "-l", "pt", "-bs", "5", "-mc", "0", "-otxt", "-of", "{saida}"]
+    },
+    {
+      "nome": "whispercpp-large-v3-turbo-q8_0-cpu",
+      "descricao": "whisper.cpp, large-v3-turbo q8_0, CPU, beam 5, sem contexto anterior.",
+      "ativo": true,
+      "comando": ["{whispercpp}", "-t", "{threads}", "-m", "{modelos}/ggml-large-v3-turbo-q8_0.bin", "-f", "{wav}", "-l", "pt", "-bs", "5", "-mc", "0", "-otxt", "-of", "{saida}"]
+    },
+    {
+      "nome": "whispercpp-large-v3-turbo-q8_0-cpu-vad",
+      "descricao": "Turbo q8_0 com VAD Silero (corta silêncio antes de transcrever).",
+      "ativo": true,
+      "comando": ["{whispercpp}", "-t", "{threads}", "-m", "{modelos}/ggml-large-v3-turbo-q8_0.bin", "-f", "{wav}", "-l", "pt", "-bs", "5", "-mc", "0", "--vad", "-vm", "{modelos}/ggml-silero-v6.2.0.bin", "-otxt", "-of", "{saida}"]
+    },
+    {
+      "nome": "whispercpp-large-v3-q5_0-cpu",
+      "descricao": "whisper.cpp, large-v3 completo (32 camadas no decoder) em q5_0, CPU, beam 5.",
+      "ativo": true,
+      "comando": ["{whispercpp}", "-t", "{threads}", "-m", "{modelos}/ggml-large-v3-q5_0.bin", "-f", "{wav}", "-l", "pt", "-bs", "5", "-mc", "0", "-otxt", "-of", "{saida}"]
+    },
+    {
+      "nome": "whispercpp-large-v3-turbo-q8_0-cuda",
+      "descricao": "Turbo q8_0 na GPU NVIDIA (binário CUDA 12.4). Desligado: só em máquinas com NVIDIA.",
+      "ativo": false,
+      "comando": ["{whispercpp_cuda}", "-t", "{threads}", "-m", "{modelos}/ggml-large-v3-turbo-q8_0.bin", "-f", "{wav}", "-l", "pt", "-bs", "5", "-mc", "0", "-otxt", "-of", "{saida}"]
+    },
+
+    {
+      "nome": "faster-whisper-large-v3-int8-cpu",
+      "descricao": "faster-whisper large-v3 INT8 na CPU, beam 5, anti-alucinação padrão.",
+      "ativo": true,
+      "comando": ["{venv_python}", "scripts/motores/faster_whisper_motor.py", "--wav", "{wav}", "--saida", "{saida}", "--modelo", "large-v3", "--device", "cpu", "--compute", "int8", "--threads", "{threads}", "--pasta-modelos", "{modelos}/faster-whisper"]
+    },
+    {
+      "nome": "faster-whisper-large-v3-int8-cpu-vad",
+      "descricao": "Igual ao anterior, com VAD Silero.",
+      "ativo": true,
+      "comando": ["{venv_python}", "scripts/motores/faster_whisper_motor.py", "--wav", "{wav}", "--saida", "{saida}", "--modelo", "large-v3", "--device", "cpu", "--compute", "int8", "--vad", "--threads", "{threads}", "--pasta-modelos", "{modelos}/faster-whisper"]
+    },
+    {
+      "nome": "faster-whisper-large-v3-fp16-cuda",
+      "descricao": "faster-whisper large-v3 FP16 na GPU NVIDIA: teto de qualidade local (sem quantização). Exige CUDA 12 + cuDNN 9.",
+      "ativo": false,
+      "comando": ["{venv_python}", "scripts/motores/faster_whisper_motor.py", "--wav", "{wav}", "--saida", "{saida}", "--modelo", "large-v3", "--device", "cuda", "--compute", "float16", "--threads", "{threads}", "--pasta-modelos", "{modelos}/faster-whisper"]
+    },
+    {
+      "nome": "faster-whisper-large-v3-int8-cpu-glossario",
+      "descricao": "Com glossário de termos técnicos no initial_prompt (testa se ajuda ou se induz palavras).",
+      "ativo": false,
+      "comando": ["{venv_python}", "scripts/motores/faster_whisper_motor.py", "--wav", "{wav}", "--saida", "{saida}", "--modelo", "large-v3", "--device", "cpu", "--compute", "int8", "--prompt", "{glossario}", "--threads", "{threads}", "--pasta-modelos", "{modelos}/faster-whisper"]
+    },
+
+    {
+      "nome": "openai-gpt-4o-transcribe",
+      "descricao": "NUVEM: envia o áudio para a OpenAI. Só com áudios autorizados e OPENAI_API_KEY definida.",
+      "ativo": false,
+      "comando": ["{python}", "scripts/motores/openai_motor.py", "--wav", "{wav}", "--saida", "{saida}", "--modelo", "gpt-4o-transcribe"]
+    },
+    {
+      "nome": "openai-gpt-4o-mini-transcribe",
+      "descricao": "NUVEM: idem, modelo mini.",
+      "ativo": false,
+      "comando": ["{python}", "scripts/motores/openai_motor.py", "--wav", "{wav}", "--saida", "{saida}", "--modelo", "gpt-4o-mini-transcribe"]
+    }
+  ]
+}

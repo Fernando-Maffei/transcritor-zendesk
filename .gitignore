@@ -1,0 +1,19 @@
+# Configurações locais do Claude Code / editor
+.claude/
+.vscode/
+
+# Binários gerados a partir do código-fonte (compile com conector-anydesk\compilar.bat)
+conector-anydesk/*.exe
+conector-anydesk/*.pdb
+
+# Logs e temporários
+*.log
+log.txt
+*.tmp
+__pycache__/
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# A bancada de testes tem o próprio .gitignore (áudios de clientes, modelos e resultados ficam fora)

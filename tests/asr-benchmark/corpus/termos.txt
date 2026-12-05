@@ -1,0 +1,25 @@
+# Termos técnicos cobrados no relatório. Uma linha por termo; variantes aceitas separadas por |
+# O relatório só conta termos que aparecem na referência do áudio.
+AnyDesk|any desk
+Zendesk
+Windows
+Wi-Fi|wifi|wi fi
+roteador
+impressora
+spooler
+driver
+cadastro
+nota fiscal
+certificado digital
+backup
+servidor
+login
+senha
+e-mail|email
+navegador
+Chrome
+atualização
+SEFAZ|sefaz
+Cotefacil|cotefácil|cote fácil
+XML|xmls
+SNGPC|sngpc

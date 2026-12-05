@@ -1,0 +1,11 @@
+# Texto normalizado no repositório; o git converte as quebras de linha conforme o sistema
+* text=auto
+
+# Bibliotecas de terceiros: guardadas exatamente como vieram (nada de converter quebras de linha)
+lib/** -text
+
+# Binários
+*.wasm binary
+*.gz binary
+*.png binary
+*.exe binary

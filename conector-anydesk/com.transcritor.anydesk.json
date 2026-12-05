@@ -1,0 +1,7 @@
+{
+  "name": "com.transcritor.anydesk",
+  "description": "Abre o AnyDesk conectando no ID clicado no Zendesk",
+  "path": "ConectorAnyDesk.exe",
+  "type": "stdio",
+  "allowed_origins": ["chrome-extension://hdlcljcngndpifmkcleaboanobalgbop/"]
+}

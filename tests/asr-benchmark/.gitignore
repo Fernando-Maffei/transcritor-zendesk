@@ -1,0 +1,10 @@
+# Áudios e referências são dados de clientes (LGPD): nunca versionar
+corpus/audios/
+corpus/referencias/
+corpus/.cache-wav/
+resultados/
+modelos/
+ferramentas/
+.venv/
+__pycache__/
+corpus/referencias-rascunho/

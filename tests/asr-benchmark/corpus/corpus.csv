@@ -1,0 +1,39 @@
+arquivo,categoria,descricao
+# Uma linha por áudio. O arquivo fica em corpus/audios/ e a referência em corpus/referencias/<mesmo nome>.txt
+# Categorias sugeridas: conversa, ruido, rapida, tecnico, nomes, varias-pessoas, pausas, silencio
+# Exemplo (apague o # para usar):
+# cliente-impressora-01.ogg,tecnico,cliente explica erro do spooler
+RlIc4FRRQHTrNbf5Y_FXV1Tf.ogg,geral,13.0s
+W7GJHSlFn03j5yxLk4pdxbpK.ogg,geral,9.5s
+gOLzUpx7L6aqFN4xdG0bgyqy.ogg,geral,14.7s
+voice-message-115622-mx9eec0c.ogg,geral,27.8s
+ruido-RlIc4FRRQHTrNbf5Y_FXV1Tf.ogg,ruido,"derivado de RlIc4FRRQHTrNbf5Y_FXV1Tf.ogg: ruído rosa, SNR 10 dB"
+ruido5-RlIc4FRRQHTrNbf5Y_FXV1Tf.ogg,ruido,"derivado de RlIc4FRRQHTrNbf5Y_FXV1Tf.ogg: ruído rosa, SNR 5 dB"
+pausas-RlIc4FRRQHTrNbf5Y_FXV1Tf.ogg,pausas,derivado de RlIc4FRRQHTrNbf5Y_FXV1Tf.ogg: 4 s antes e 6 s depois com ambiente baixo
+rapida-RlIc4FRRQHTrNbf5Y_FXV1Tf.ogg,rapida,derivado de RlIc4FRRQHTrNbf5Y_FXV1Tf.ogg: 30% mais rápida (atempo 1.3)
+ruido-W7GJHSlFn03j5yxLk4pdxbpK.ogg,ruido,"derivado de W7GJHSlFn03j5yxLk4pdxbpK.ogg: ruído rosa, SNR 10 dB"
+ruido5-W7GJHSlFn03j5yxLk4pdxbpK.ogg,ruido,"derivado de W7GJHSlFn03j5yxLk4pdxbpK.ogg: ruído rosa, SNR 5 dB"
+pausas-W7GJHSlFn03j5yxLk4pdxbpK.ogg,pausas,derivado de W7GJHSlFn03j5yxLk4pdxbpK.ogg: 4 s antes e 6 s depois com ambiente baixo
+rapida-W7GJHSlFn03j5yxLk4pdxbpK.ogg,rapida,derivado de W7GJHSlFn03j5yxLk4pdxbpK.ogg: 30% mais rápida (atempo 1.3)
+ruido-gOLzUpx7L6aqFN4xdG0bgyqy.ogg,ruido,"derivado de gOLzUpx7L6aqFN4xdG0bgyqy.ogg: ruído rosa, SNR 10 dB"
+ruido5-gOLzUpx7L6aqFN4xdG0bgyqy.ogg,ruido,"derivado de gOLzUpx7L6aqFN4xdG0bgyqy.ogg: ruído rosa, SNR 5 dB"
+pausas-gOLzUpx7L6aqFN4xdG0bgyqy.ogg,pausas,derivado de gOLzUpx7L6aqFN4xdG0bgyqy.ogg: 4 s antes e 6 s depois com ambiente baixo
+rapida-gOLzUpx7L6aqFN4xdG0bgyqy.ogg,rapida,derivado de gOLzUpx7L6aqFN4xdG0bgyqy.ogg: 30% mais rápida (atempo 1.3)
+ruido-voice-message-115622-mx9eec0c.ogg,ruido,"derivado de voice-message-115622-mx9eec0c.ogg: ruído rosa, SNR 10 dB"
+ruido5-voice-message-115622-mx9eec0c.ogg,ruido,"derivado de voice-message-115622-mx9eec0c.ogg: ruído rosa, SNR 5 dB"
+pausas-voice-message-115622-mx9eec0c.ogg,pausas,derivado de voice-message-115622-mx9eec0c.ogg: 4 s antes e 6 s depois com ambiente baixo
+rapida-voice-message-115622-mx9eec0c.ogg,rapida,derivado de voice-message-115622-mx9eec0c.ogg: 30% mais rápida (atempo 1.3)
+silencio-digital.ogg,silencio,sintético sem fala: 10 s de zero absoluto
+silencio-ambiente.ogg,silencio,sintético sem fala: 12 s de ruído baixo de sala
+silencio-ruido.ogg,silencio,sintético sem fala: 12 s de ruído rosa forte
+0ufe0kV1DoXMDkbdwDLZA8Fh.ogg,geral,7.9s (real)
+5tKiGza9BKo0yvGIcgPWlIaw.ogg,geral,11.1s (real)
+C4R3Z48ao9Z0htu3Aq8eFjYm.ogg,geral,8.2s (real)
+tNWMhPM70mJ1qbqS1LCTo7LW.ogg,geral,16.1s (real)
+voice-message-115104-mx7phfba.ogg,geral,30.9s (real)
+voice-message-115288-mx8181xc.ogg,geral,29.3s (real)
+gravacao_2.mp3,geral,26.4s (real)
+gravacao_4.mp3,geral,29.6s (real)
+gravacao_6.mp3,geral,8.2s (real)
+gravacao_8.mp3,geral,79.6s (real)
+gravacao_10.mp3,geral,31.8s (real)
