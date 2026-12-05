@@ -34,6 +34,8 @@ const PRESETS = {
   "small-webgpu-fp32": async () => ({ modelo: "onnx-community/whisper-small", device: "webgpu", enc: "fp32", dec: "fp32" }),
   "small-webgpu-fp16-q8": async () => ({ modelo: "onnx-community/whisper-small", device: "webgpu", enc: "fp16", dec: "q8" }),
   "small-wasm-q8": async () => ({ modelo: "onnx-community/whisper-small", device: "wasm", enc: "q8", dec: "q8" }),
+  // q8 é lento na WebGPU (Etapa 0: small com decoder q8 deu RTF 1,14); fp16 é o formato nativo da GPU
+  "turbo-webgpu-fp16": async () => ({ modelo: "onnx-community/whisper-large-v3-turbo", device: "webgpu", enc: "fp16", dec: "fp16" }),
   "turbo-webgpu-fp16-q8": async () => ({ modelo: "onnx-community/whisper-large-v3-turbo", device: "webgpu", enc: "fp16", dec: "q8" }),
   "personalizado": null
 };
