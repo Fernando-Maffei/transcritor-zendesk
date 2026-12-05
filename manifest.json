@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Assistente de Suporte",
-  "version": "0.23.2",
+  "version": "0.24.0",
   "description": "Ajuda no atendimento pelo Zendesk: transcreve áudios, acha IDs do AnyDesk no texto e nas imagens, guarda as conexões de cada ticket e salva notas internas.",
   "icons": {
     "16": "icones/icone-16.png",

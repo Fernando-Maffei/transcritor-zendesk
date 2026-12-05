@@ -39,13 +39,15 @@ using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("Conector AnyDesk - Transcritor Zendesk")]
 [assembly: System.Reflection.AssemblyProduct("Transcritor Zendesk")]
-[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
 
 static class Conector
 {
     const string NOME_HOST = "com.transcritor.anydesk";
     const string ID_EXTENSAO = "hdlcljcngndpifmkcleaboanobalgbop";
     const string TITULO = "Conector AnyDesk - Transcritor Zendesk";
+    const string VERSAO = "1.1";
+    const string ORIGEM = "chrome-extension://" + ID_EXTENSAO + "/";
 
     const int REPETIDO_MS = 10000;     // mesmo ID dentro deste intervalo = clique repetido
     const int ESPERA_INICIO_MS = 8000; // quanto esperar o AnyDesk subir quando estava fechado
@@ -58,6 +60,9 @@ static class Conector
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TranscritorZendesk");
     static readonly string LOG = Path.Combine(PASTA_DADOS, "log.txt");
     static readonly string ULTIMO = Path.Combine(PASTA_DADOS, "ultimo-pedido.txt");
+    static readonly string CONFIG = Path.Combine(PASTA_DADOS, "config.txt");
+    // Lugar fixo da instalação: fora do OneDrive e de pastas que o usuário costuma mover ou apagar
+    static readonly string PASTA_INSTALACAO = Path.Combine(PASTA_DADOS, "conector");
 
     [DllImport("kernel32.dll")] static extern IntPtr GetConsoleWindow();
     [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr janela, int modo);
@@ -71,9 +76,17 @@ static class Conector
         {
             if (args.Length >= 4 && args[0] == "--vigiar")
                 return Vigiar(args[1], args[2], long.Parse(args[3]));
-            // O Chrome/Edge sempre passa a origem da extensão como 1º argumento
+            // O Chrome/Edge sempre passa a origem da extensão como 1º argumento. O navegador já só
+            // deixa a extensão de allowed_origins chamar; conferir aqui de novo é uma segunda trava.
             if (args.Length >= 1 && args[0].StartsWith("chrome-extension://", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!string.Equals(args[0], ORIGEM, StringComparison.OrdinalIgnoreCase))
+                {
+                    Registrar("Pedido recusado: origem desconhecida " + args[0]);
+                    return 1;
+                }
                 return AtenderChrome();
+            }
             if (args.Length >= 1 && args[0] == "--desinstalar") { Desinstalar(true); return 0; }
             return Instalar();
         }
@@ -91,41 +104,71 @@ static class Conector
         @"Software\Microsoft\Edge\NativeMessagingHosts\" + NOME_HOST
     };
 
-    static string Manifesto { get { return Path.Combine(PASTA, NOME_HOST + ".json"); } }
+    static string Manifesto { get { return Path.Combine(PASTA_INSTALACAO, NOME_HOST + ".json"); } }
 
+    static bool MesmaPasta(string a, string b)
+    {
+        return string.Equals(Path.GetFullPath(a).TrimEnd('\\'), Path.GetFullPath(b).TrimEnd('\\'),
+            StringComparison.OrdinalIgnoreCase);
+    }
+
+    // Dois cliques em QUALQUER cópia do .exe instala (ou atualiza) em %LOCALAPPDATA%\TranscritorZendesk\conector.
+    // Dois cliques no .exe que JÁ está lá pergunta se quer desinstalar.
     static int Instalar()
     {
         string atual = null;
         using (var k = Registry.CurrentUser.OpenSubKey(CHAVES[0]))
             if (k != null) atual = k.GetValue("") as string;
+        bool rodandoDaInstalacao = MesmaPasta(PASTA, PASTA_INSTALACAO);
 
-        if (atual != null && string.Equals(atual, Manifesto, StringComparison.OrdinalIgnoreCase) && File.Exists(Manifesto))
+        if (rodandoDaInstalacao && atual != null && string.Equals(atual, Manifesto, StringComparison.OrdinalIgnoreCase)
+            && File.Exists(Manifesto))
         {
             var r = MessageBox.Show(
-                "O conector já está instalado e funcionando a partir desta pasta.\n\nQuer DESINSTALAR?",
+                "O conector já está instalado e funcionando.\n\nQuer DESINSTALAR?",
                 TITULO, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
             if (r == DialogResult.Yes) Desinstalar(true);
             return 0;
         }
 
+        Directory.CreateDirectory(PASTA_INSTALACAO);
+        var exeInstalado = Path.Combine(PASTA_INSTALACAO, Path.GetFileName(Application.ExecutablePath));
+        if (!rodandoDaInstalacao)
+        {
+            try { File.Copy(Application.ExecutablePath, exeInstalado, true); }
+            catch (IOException)
+            {
+                MessageBox.Show("Não consegui atualizar o conector porque ele está em uso.\n\n" +
+                    "Feche o Chrome e o Edge e dê dois cliques de novo.", TITULO, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return 1;
+            }
+            // Caminho do AnyDesk escrito à mão na versão antiga (ao lado do .exe): leva junto para a configuração
+            var antigo = Path.Combine(PASTA, "caminho-anydesk.txt");
+            if (File.Exists(antigo) && !File.Exists(CONFIG))
+                try { GravarConfigPadrao(File.ReadAllText(antigo).Trim().Trim('"')); } catch { }
+        }
+        if (!File.Exists(CONFIG)) GravarConfigPadrao(null);
+
         var json = "{\n" +
             "  \"name\": \"" + NOME_HOST + "\",\n" +
             "  \"description\": \"Abre o AnyDesk conectando no ID clicado no Zendesk\",\n" +
-            "  \"path\": " + Json(Path.GetFileName(Application.ExecutablePath)) + ",\n" +
+            "  \"path\": " + Json(Path.GetFileName(exeInstalado)) + ",\n" +
             "  \"type\": \"stdio\",\n" +
-            "  \"allowed_origins\": [\"chrome-extension://" + ID_EXTENSAO + "/\"]\n" +
+            "  \"allowed_origins\": [\"" + ORIGEM + "\"]\n" +
             "}\n";
         File.WriteAllText(Manifesto, json, new UTF8Encoding(false));
         foreach (var chave in CHAVES)
             using (var k = Registry.CurrentUser.CreateSubKey(chave))
                 k.SetValue("", Manifesto);
+        Registrar("Instalado/atualizado (versao " + VERSAO + ") em " + PASTA_INSTALACAO);
 
         var exe = AcharAnyDesk();
         MessageBox.Show(
             "Conector instalado!\n\n" +
-            (exe != null ? "AnyDesk encontrado:\n" + exe + "\n\n" : "Atenção: o AnyDesk não foi encontrado neste computador.\n\n") +
-            "Feche e abra o Chrome de novo.\n\n" +
-            "Não mova nem apague esta pasta. Se mover, dê dois cliques neste programa de novo.",
+            (exe != null ? "AnyDesk encontrado:\n" + exe + "\n\n"
+                         : "Atenção: o AnyDesk não foi encontrado. Informe o caminho em:\n" + CONFIG + "\n\n") +
+            "Feche e abra o Chrome (e o Edge) de novo.\n\n" +
+            "Ele fica em " + PASTA_INSTALACAO + " — pode apagar o arquivo que você clicou.",
             TITULO, MessageBoxButtons.OK, exe != null ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
         return 0;
     }
@@ -135,7 +178,65 @@ static class Conector
         foreach (var chave in CHAVES)
             try { Registry.CurrentUser.DeleteSubKeyTree(chave, false); } catch { }
         try { File.Delete(Manifesto); } catch { }
-        if (avisar) MessageBox.Show("Conector desinstalado.", TITULO, MessageBoxButtons.OK, MessageBoxIcon.Information);
+        Registrar("Desinstalado");
+        if (avisar) MessageBox.Show("Conector desinstalado.\n\nSe quiser, apague também a pasta:\n" + PASTA_DADOS,
+            TITULO, MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+
+    // ===================== Configuração (config.txt, chave=valor) =====================
+
+    static Dictionary<string, string> config;
+
+    static string Config(string chave)
+    {
+        if (config == null)
+        {
+            config = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                if (File.Exists(CONFIG))
+                    foreach (var linha in File.ReadAllLines(CONFIG))
+                    {
+                        var l = linha.Trim();
+                        if (l.Length == 0 || l.StartsWith("#")) continue;
+                        var i = l.IndexOf('=');
+                        if (i > 0) config[l.Substring(0, i).Trim()] = l.Substring(i + 1).Trim().Trim('"');
+                    }
+            }
+            catch { }
+        }
+        string v;
+        return config.TryGetValue(chave, out v) && v.Length > 0 ? v : null;
+    }
+
+    // Proteções que dependem de comportamento NÃO documentado do AnyDesk (ler o ad.trace,
+    // fechar a tela de erro "--crash-handler", vigia com 2ª tentativa). Ligadas por padrão.
+    static bool ProtecoesExtras
+    {
+        get
+        {
+            var v = Config("protecoes_extras");
+            return v == null || !(v.Equals("nao", StringComparison.OrdinalIgnoreCase) ||
+                                  v.Equals("não", StringComparison.OrdinalIgnoreCase) || v == "0");
+        }
+    }
+
+    static void GravarConfigPadrao(string caminhoAnyDesk)
+    {
+        Directory.CreateDirectory(PASTA_DADOS);
+        File.WriteAllText(CONFIG,
+            "# Configuração do Conector AnyDesk (Transcritor Zendesk). Linhas com # são comentários.\r\n" +
+            "\r\n" +
+            "# Caminho do AnyDesk.exe, só se ele não for achado sozinho (cliente personalizado ou portátil).\r\n" +
+            (caminhoAnyDesk != null ? "caminho_anydesk=" + caminhoAnyDesk + "\r\n"
+                                    : "# caminho_anydesk=C:\\Program Files (x86)\\AnyDesk-xxxx\\AnyDesk-xxxx.exe\r\n") +
+            "\r\n" +
+            "# Proteções contra o AnyDesk fechar ao abrir (esperar a tela inicial, fechar a tela de erro e\r\n" +
+            "# tentar de novo). Usam comportamento NÃO documentado do AnyDesk: se uma atualização dele\r\n" +
+            "# causar problema, troque para nao.\r\n" +
+            "protecoes_extras=sim\r\n",
+            new UTF8Encoding(false));
+        config = null;
     }
 
     // ===================== Pedido do Chrome =====================
@@ -163,7 +264,10 @@ static class Conector
         {
             var exeAchado = AcharAnyDesk();
             Responder(saida, "{\"ok\":" + (exeAchado != null ? "true" : "false") + ",\"exe\":" + Json(exeAchado) +
-                ",\"versao\":\"1.0\"}");
+                ",\"versao\":\"" + VERSAO + "\",\"pasta\":" + Json(PASTA) +
+                ",\"instalado\":" + (MesmaPasta(PASTA, PASTA_INSTALACAO) ? "true" : "false") +
+                ",\"protecoesExtras\":" + (ProtecoesExtras ? "true" : "false") +
+                ",\"config\":" + Json(CONFIG) + ",\"log\":" + Json(LOG) + "}");
             return 0;
         }
 
@@ -197,13 +301,20 @@ static class Conector
                     return 0;
                 }
                 MarcarPedido(id);
-                var estado = GarantirAnyDeskAberto(exe);
-                var espera = EsperarSessaoAssentar();
-                if (espera > 0) estado += "; esperou " + espera + " ms apos fechar conexao";
+                var extras = ProtecoesExtras;
+                var estado = GarantirAnyDeskAberto(exe, extras);
+                if (extras)
+                {
+                    var espera = EsperarSessaoAssentar();
+                    if (espera > 0) estado += "; esperou " + espera + " ms apos fechar conexao";
+                }
                 var desde = DateTime.Now.Ticks;
+                // Só o ID validado (9-10 dígitos) vai na linha de comando: forma documentada "AnyDesk.exe <ID>"
                 var como = IniciarSeparado("\"" + exe + "\" " + id, Path.GetDirectoryName(exe));
-                IniciarSeparado("\"" + Application.ExecutablePath + "\" --vigiar \"" + exe + "\" " + id + " " + desde, PASTA, true);
-                Registrar("ID " + id + " -> \"" + exe + "\" (" + como + "; AnyDesk " + estado + ")");
+                if (extras)
+                    IniciarSeparado("\"" + Application.ExecutablePath + "\" --vigiar \"" + exe + "\" " + id + " " + desde, PASTA, true);
+                Registrar("ID " + id + " -> \"" + exe + "\" (" + como + "; AnyDesk " + estado +
+                    (extras ? "" : "; protecoes extras desligadas") + ")");
                 Responder(saida, "{\"ok\":true,\"exe\":" + Json(exe) + "}");
             }
             finally { if (travou) try { trava.ReleaseMutex(); } catch { } }
@@ -267,14 +378,18 @@ static class Conector
 
     static string AcharAnyDesk()
     {
-        // 1) Caminho escrito à mão (AnyDesk personalizado ou portátil)
+        // 1) Caminho escrito à mão (AnyDesk personalizado ou portátil): config.txt, ou o arquivo
+        //    caminho-anydesk.txt ao lado do .exe (versão antiga). Só aceita um AnyDesk*.exe que existe,
+        //    para a configuração não virar um jeito de rodar qualquer programa.
         try
         {
+            var c = Config("caminho_anydesk");
             var arquivo = Path.Combine(PASTA, "caminho-anydesk.txt");
-            if (File.Exists(arquivo))
+            if (c == null && File.Exists(arquivo)) c = File.ReadAllText(arquivo).Trim().Trim('"');
+            if (c != null && c.Length > 0)
             {
-                var c = File.ReadAllText(arquivo).Trim().Trim('"');
-                if (c.Length > 0 && File.Exists(c)) return c;
+                if (File.Exists(c) && EhExecutavelAnyDesk(c)) return c;
+                Registrar("caminho_anydesk ignorado (nao existe ou nao e um AnyDesk*.exe): " + c);
             }
         }
         catch { }
@@ -317,12 +432,18 @@ static class Conector
             {
                 foreach (var dir in Directory.GetDirectories(raiz, "AnyDesk*"))
                     foreach (var f in Directory.GetFiles(dir, "AnyDesk*.exe"))
-                        if (Regex.IsMatch(Path.GetFileName(f), @"^AnyDesk(-[A-Za-z0-9_]+)?\.exe$", RegexOptions.IgnoreCase))
+                        if (EhExecutavelAnyDesk(f))
                             return f;
             }
             catch { }
         }
         return null;
+    }
+
+    // AnyDesk.exe (padrão) ou AnyDesk-<prefixo>.exe (cliente personalizado, como a documentação descreve)
+    static bool EhExecutavelAnyDesk(string caminho)
+    {
+        return Regex.IsMatch(Path.GetFileName(caminho), @"^AnyDesk(-[A-Za-z0-9_]+)?\.exe$", RegexOptions.IgnoreCase);
     }
 
     // ===================== Processos e janelas do AnyDesk =====================
@@ -409,11 +530,15 @@ static class Conector
     // AnyDesk sem janela: abre sozinho primeiro e espera a janela aparecer.
     // Só o processo de fundo aberto (ex.: depois de um crash) não basta: o AnyDesk recebe o ID,
     // tenta criar a aba da conexão sem a janela principal e fecha (Error 1406).
-    static string GarantirAnyDeskAberto(string exe)
+    static string GarantirAnyDeskAberto(string exe, bool extras)
     {
         if (JanelaAberta()) return "ja aberto";
-        var erros = TelasDeErro().Select(t => t.Key).ToList();
-        if (erros.Count > 0) { FecharTelasDeErro(erros); Thread.Sleep(800); }
+        if (extras)
+        {
+            // Fechar a tela de erro ("--crash-handler") é comportamento não documentado: só com proteções extras
+            var erros = TelasDeErro().Select(t => t.Key).ToList();
+            if (erros.Count > 0) { FecharTelasDeErro(erros); Thread.Sleep(800); }
+        }
         IniciarSeparado("\"" + exe + "\"", Path.GetDirectoryName(exe));
         var relogio = Stopwatch.StartNew();
         while (relogio.ElapsedMilliseconds < ESPERA_INICIO_MS)

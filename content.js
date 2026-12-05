@@ -1,7 +1,20 @@
 console.log("[Transcritor] Extensão carregada!");
 
 // Configurações escolhidas no painel da extensão (popup.html)
-const TZ_CONFIG_PADRAO = { ocrAutomatico: true, botaoHistorico: true };
+const TZ_CONFIG_PADRAO = { ocrAutomatico: true, botaoHistorico: true, anydeskCliente: "padrao", anydeskPrefixo: "" };
+
+// Endereço (esquema de link) que abre o AnyDesk, conforme a documentação oficial (URL handler):
+//   padrão           anydesk:<ID>
+//   personalizado    anydesk-<prefixo>:<ID>
+//   MSI personalizado anydesk:AnyDesk-<prefixo>_msi:<ID>
+// Só é usado sem o conector do Windows (o conector acha o AnyDesk.exe certo sozinho).
+// A mesma regra está em popup.js.
+function tzProtocoloAnyDesk(config) {
+  const prefixo = /^[A-Za-z0-9_]{1,40}$/.test(config?.anydeskPrefixo || "") ? config.anydeskPrefixo : "";
+  if (prefixo && config.anydeskCliente === "personalizado") return `anydesk-${prefixo.toLowerCase()}:`;
+  if (prefixo && config.anydeskCliente === "msi") return `anydesk:AnyDesk-${prefixo}_msi:`;
+  return "anydesk:";
+}
 let tzConfig = { ...TZ_CONFIG_PADRAO };
 const tzConfigPronta = chrome.storage.local.get("tzConfig")
   .then(r => { tzConfig = { ...TZ_CONFIG_PADRAO, ...(r.tzConfig || {}) }; })

@@ -89,10 +89,8 @@ function adFormatar(id) {
   return id.replace(/\B(?=(\d{3})+$)/g, " ");
 }
 
-// Endereço que abre o AnyDesk. Cliente padrão: "anydesk:".
-// Se a empresa usa um AnyDesk personalizado, troque pelo do seu cliente, por exemplo
-// "anydesk-abc12345:" (personalizado) ou "anydesk:AnyDesk-abc12345_msi:" (MSI personalizado).
-const AD_PROTOCOLO = "anydesk:";
+// O endereço que abre o AnyDesk (anydesk:, anydesk-<prefixo>:...) vem do painel da extensão:
+// tzProtocoloAnyDesk(tzConfig), em content.js.
 
 function adMostrarEstado(botao, texto, ms = 2500, padrao = "Conectar") {
   if (!botao) return;
@@ -103,9 +101,10 @@ function adMostrarEstado(botao, texto, ms = 2500, padrao = "Conectar") {
 }
 
 // Abre o AnyDesk no ID:
-//  1) pelo conector do Windows (conector-anydesk\ConectorAnyDesk.exe, instalado com dois cliques),
-//     que espera o AnyDesk estar pronto e tenta de novo se ele fechar com erro;
-//  2) sem conector, pelo link "anydesk:<ID>" (na 1ª vez o Chrome pergunta "Abrir AnyDesk?":
+//  1) pelo conector do Windows (instalado com dois cliques em conector-anydesk\ConectorAnyDesk.exe,
+//     fica em %LOCALAPPDATA%\TranscritorZendesk\conector), que espera o AnyDesk estar pronto e
+//     tenta de novo se ele fechar com erro;
+//  2) sem conector, pelo link do AnyDesk (na 1ª vez o Chrome pergunta "Abrir AnyDesk?":
 //     marque "Sempre permitir"). O ID também é copiado, para colar se precisar.
 //
 // O AnyDesk fecha sozinho ("Error 1406") se receber IDs em sequência rápida, então o mesmo ID
@@ -118,7 +117,7 @@ let adSemConector = false;        // descoberto no 1º clique: não pergunta de 
 
 function adAbrirPeloLink(id) {
   const link = document.createElement("a");
-  link.href = AD_PROTOCOLO + id;
+  link.href = tzProtocoloAnyDesk(tzConfig) + id;
   link.style.display = "none";
   document.body.appendChild(link);
   link.click();

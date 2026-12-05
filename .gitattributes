@@ -9,3 +9,7 @@ lib/** -text
 *.gz binary
 *.png binary
 *.exe binary
+
+# Scripts do Windows precisam de CRLF (o cmd.exe interpreta mal arquivos com LF)
+*.bat text eol=crlf
+*.cmd text eol=crlf

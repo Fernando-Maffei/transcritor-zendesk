@@ -1,5 +1,18 @@
 // Painel que abre ao clicar no ícone da extensão
-const CONFIG_PADRAO = { ocrAutomatico: true, botaoHistorico: true };
+const CONFIG_PADRAO = { ocrAutomatico: true, botaoHistorico: true, anydeskCliente: "padrao", anydeskPrefixo: "" };
+const PREFIXO_VALIDO = /^[A-Za-z0-9_]{1,40}$/;
+
+// Mesma regra de tzProtocoloAnyDesk() em content.js (documentação oficial do URL handler)
+function protocoloAnyDesk(config) {
+  const prefixo = PREFIXO_VALIDO.test(config?.anydeskPrefixo || "") ? config.anydeskPrefixo : "";
+  if (prefixo && config.anydeskCliente === "personalizado") return `anydesk-${prefixo.toLowerCase()}:`;
+  if (prefixo && config.anydeskCliente === "msi") return `anydesk:AnyDesk-${prefixo}_msi:`;
+  return "anydesk:";
+}
+
+async function lerConfig() {
+  return { ...CONFIG_PADRAO, ...((await chrome.storage.local.get("tzConfig")).tzConfig || {}) };
+}
 
 const $ = id => document.getElementById(id);
 const formatar = id => id.replace(/\B(?=(\d{3})+$)/g, " ");
@@ -52,7 +65,7 @@ async function conectar(id, botao) {
   const n = await chrome.runtime.sendMessage({ tipo: "anydesk-conectar", id }).catch(e => ({ erro: String(e) }));
   if (n?.ok) return mostrarAviso(`Abrindo o AnyDesk em ${formatar(id)}…`, "ok");
   const link = document.createElement("a");
-  link.href = "anydesk:" + id;
+  link.href = protocoloAnyDesk(await lerConfig()) + id;
   link.click();
   mostrarAviso(`Abrindo o AnyDesk em ${formatar(id)}… (ID copiado)`, "ok");
 }
@@ -62,20 +75,30 @@ async function conectar(id, botao) {
 (async () => {
   const bolinha = $("bolinha"), titulo = $("status-titulo"), detalhe = $("status-detalhe");
   const r = await chrome.runtime.sendMessage({ tipo: "anydesk-ping" }).catch(e => ({ erro: String(e) }));
-  if (r?.ok) {
+  const COMO_INSTALAR = "Dê dois cliques em conector-anydesk\\ConectorAnyDesk.exe (ele se instala sozinho) e reabra o Chrome.";
+  // Versão 1.0 (ou rodando fora da pasta de instalação): funciona, mas sem as melhorias da 1.1
+  const antigo = r && !r.erro && (!r.versao || r.versao === "1.0" || r.instalado === false);
+  if (r?.ok && !antigo) {
     bolinha.className = "bolinha ok";
     titulo.textContent = "Instalado e funcionando";
-    detalhe.textContent = r.exe;
+    detalhe.textContent = r.exe + (r.protecoesExtras === false ? " · proteções extras desligadas" : "");
+    detalhe.title = `Conector ${r.versao} · configuração: ${r.config} · log: ${r.log}`;
+  } else if (r?.ok && antigo) {
+    bolinha.className = "bolinha alerta";
+    titulo.textContent = "Funcionando, mas é uma versão antiga";
+    detalhe.textContent = "Para atualizar: " + COMO_INSTALAR;
   } else if (r && !r.erro) {
     bolinha.className = "bolinha alerta";
     titulo.textContent = "Instalado, mas o AnyDesk não foi encontrado";
-    detalhe.textContent = "Crie conector-anydesk\\caminho-anydesk.txt com o caminho do AnyDesk.exe.";
+    detalhe.textContent = r.config
+      ? `Informe o caminho do AnyDesk.exe na linha caminho_anydesk de ${r.config}`
+      : "Crie conector-anydesk\\caminho-anydesk.txt com o caminho do AnyDesk.exe.";
   } else {
     bolinha.className = "bolinha erro";
-    const semConector = /not found|Specified native|forbidden/i.test(r?.erro || "");
+    const semConector = /not found|Specified native|forbidden|not registered/i.test(r?.erro || "");
     titulo.textContent = semConector ? "Não instalado" : "Com problema";
     detalhe.textContent = semConector
-      ? "Dê dois cliques em conector-anydesk\\ConectorAnyDesk.exe e reabra o Chrome. Sem ele, o Conectar abre pelo link do AnyDesk."
+      ? COMO_INSTALAR + " Sem ele, o Conectar abre pelo link do AnyDesk e copia o ID."
       : r?.erro || "sem resposta";
   }
 })();
@@ -89,7 +112,7 @@ campo.focus();
 // ---------- Opções ----------
 
 (async () => {
-  const config = { ...CONFIG_PADRAO, ...((await chrome.storage.local.get("tzConfig")).tzConfig || {}) };
+  const config = await lerConfig();
   for (const [idCampo, chave] of [["opcao-ocr", "ocrAutomatico"], ["opcao-historico", "botaoHistorico"]]) {
     const caixa = $(idCampo);
     caixa.checked = config[chave];
@@ -98,6 +121,31 @@ campo.focus();
       await chrome.storage.local.set({ tzConfig: config });
     });
   }
+
+  // Cliente AnyDesk (padrão ou personalizado): define o link usado quando não há conector
+  const tipo = $("cliente-tipo"), prefixo = $("cliente-prefixo"), ajuda = $("cliente-ajuda");
+  tipo.value = config.anydeskCliente;
+  prefixo.value = config.anydeskPrefixo;
+  const atualizarCliente = async () => {
+    const personalizado = tipo.value !== "padrao";
+    prefixo.hidden = !personalizado;
+    const valor = prefixo.value.trim();
+    const valido = !personalizado || PREFIXO_VALIDO.test(valor);
+    prefixo.classList.toggle("invalido", personalizado && valor !== "" && !valido);
+    if (personalizado && !valido) {
+      ajuda.textContent = "Prefixo: letras, números e _ (está em my.anydesk › Builds › General › Prefix, " +
+        "ou no nome da pasta: AnyDesk-<prefixo>).";
+      return; // não grava um prefixo inválido
+    }
+    config.anydeskCliente = tipo.value;
+    config.anydeskPrefixo = personalizado ? valor : "";
+    await chrome.storage.local.set({ tzConfig: config });
+    ajuda.textContent = `Sem o conector, o Conectar abre o link ${protocoloAnyDesk(config)}<ID>.`;
+  };
+  tipo.addEventListener("change", atualizarCliente);
+  prefixo.addEventListener("input", atualizarCliente);
+  prefixo.hidden = tipo.value === "padrao";
+  ajuda.textContent = `Sem o conector, o Conectar abre o link ${protocoloAnyDesk(config)}<ID>.`;
 })();
 
 // ---------- Cache do OCR (imagens já lidas não são lidas de novo) ----------
