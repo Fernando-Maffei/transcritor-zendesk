@@ -87,6 +87,8 @@ static class Conector
                 }
                 return AtenderChrome();
             }
+            // --silencioso: sem janelas (para instaladores e testes); o resultado vai para o log e o console
+            silencioso = args.Any(a => a == "--silencioso");
             if (args.Length >= 1 && args[0] == "--desinstalar") { Desinstalar(true); return 0; }
             return Instalar();
         }
@@ -99,16 +101,28 @@ static class Conector
 
     // ===================== Instalação (dois cliques no .exe) =====================
 
-    // Chrome e Edge: chaves documentadas por eles. Chromium e Opera: o Opera não documenta onde
-    // procura; registrar nas duas não atrapalha os outros navegadores (cada um lê a sua).
+    // Chrome e Edge: chaves documentadas por eles. O Opera não documenta onde procura; testado no
+    // Opera GX 140 (Chromium 157) em 05/12/2026: ele lê a chave do Chrome e também a do Chromium
+    // (a "Opera Software" ele NÃO lê). A do Chromium fica como reserva, caso o Opera mude.
     static readonly string[] CHAVES = {
         @"Software\Google\Chrome\NativeMessagingHosts\" + NOME_HOST,
         @"Software\Microsoft\Edge\NativeMessagingHosts\" + NOME_HOST,
-        @"Software\Chromium\NativeMessagingHosts\" + NOME_HOST,
-        @"Software\Opera Software\NativeMessagingHosts\" + NOME_HOST
+        @"Software\Chromium\NativeMessagingHosts\" + NOME_HOST
     };
 
     static string Manifesto { get { return Path.Combine(PASTA_INSTALACAO, NOME_HOST + ".json"); } }
+
+    static bool silencioso;
+
+    // Mensagem para a pessoa: janela no clique duplo; no modo --silencioso, só log e console
+    static DialogResult Avisar(string texto, MessageBoxButtons botoes, MessageBoxIcon icone,
+        MessageBoxDefaultButton padrao = MessageBoxDefaultButton.Button1)
+    {
+        if (!silencioso) return MessageBox.Show(texto, TITULO, botoes, icone, padrao);
+        Registrar("(silencioso) " + texto.Replace("\n", " "));
+        try { Console.Error.WriteLine(texto); } catch { }
+        return DialogResult.None;
+    }
 
     static bool MesmaPasta(string a, string b)
     {
@@ -125,12 +139,11 @@ static class Conector
             if (k != null) atual = k.GetValue("") as string;
         bool rodandoDaInstalacao = MesmaPasta(PASTA, PASTA_INSTALACAO);
 
-        if (rodandoDaInstalacao && atual != null && string.Equals(atual, Manifesto, StringComparison.OrdinalIgnoreCase)
+        if (!silencioso && rodandoDaInstalacao && atual != null && string.Equals(atual, Manifesto, StringComparison.OrdinalIgnoreCase)
             && File.Exists(Manifesto))
         {
-            var r = MessageBox.Show(
-                "O conector já está instalado e funcionando.\n\nQuer DESINSTALAR?",
-                TITULO, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+            var r = Avisar("O conector já está instalado e funcionando.\n\nQuer DESINSTALAR?",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
             if (r == DialogResult.Yes) Desinstalar(true);
             return 0;
         }
@@ -142,8 +155,8 @@ static class Conector
             try { File.Copy(Application.ExecutablePath, exeInstalado, true); }
             catch (IOException)
             {
-                MessageBox.Show("Não consegui atualizar o conector porque ele está em uso.\n\n" +
-                    "Feche o navegador (Opera, Chrome ou Edge) e dê dois cliques de novo.", TITULO, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                Avisar("Não consegui atualizar o conector porque ele está em uso.\n\n" +
+                    "Feche o navegador (Opera, Chrome ou Edge) e dê dois cliques de novo.", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return 1;
             }
             // Caminho do AnyDesk escrito à mão na versão antiga (ao lado do .exe): leva junto para a configuração
@@ -167,13 +180,11 @@ static class Conector
         Registrar("Instalado/atualizado (versao " + VERSAO + ") em " + PASTA_INSTALACAO);
 
         var exe = AcharAnyDesk();
-        MessageBox.Show(
-            "Conector instalado!\n\n" +
+        Avisar("Conector instalado!\n\n" +
             (exe != null ? "AnyDesk encontrado:\n" + exe + "\n\n"
                          : "Atenção: o AnyDesk não foi encontrado. Informe o caminho em:\n" + CONFIG + "\n\n") +
             "Feche e abra o navegador (Opera, Chrome ou Edge) de novo.\n\n" +
-            "Ele fica em " + PASTA_INSTALACAO + " — pode apagar o arquivo que você clicou.",
-            TITULO, MessageBoxButtons.OK, exe != null ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+            "Ele fica em " + PASTA_INSTALACAO + " — pode apagar o arquivo que você clicou.", MessageBoxButtons.OK, exe != null ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
         return 0;
     }
 
@@ -183,8 +194,7 @@ static class Conector
             try { Registry.CurrentUser.DeleteSubKeyTree(chave, false); } catch { }
         try { File.Delete(Manifesto); } catch { }
         Registrar("Desinstalado");
-        if (avisar) MessageBox.Show("Conector desinstalado.\n\nSe quiser, apague também a pasta:\n" + PASTA_DADOS,
-            TITULO, MessageBoxButtons.OK, MessageBoxIcon.Information);
+        if (avisar) Avisar("Conector desinstalado.\n\nSe quiser, apague também a pasta:\n" + PASTA_DADOS, MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
     // ===================== Configuração (config.txt, chave=valor) =====================
